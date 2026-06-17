@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中华民族共同体 题库练习</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            padding: 30px 25px;
+        }
+        h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            border-bottom: 1px solid #e9edf2;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stats {
+            background: #f1f5f9;
+            border-radius: 30px;
+            padding: 4px 14px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .lecture-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+        .lecture-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .lecture-btn.active {
+            background: #1e293b;
+            color: white;
+        }
+        .progress-text {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .question-type-badge {
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 20px;
+            padding: 2px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .question-box {
+            background: #fafcff;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            border: 1px solid #edf2f7;
+        }
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+        .question-origin {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+        }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .option-item {
+            background: #f8fafc;
+            border: 2px solid #e9edf2;
+            border-radius: 12px;
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .option-item .label { font-weight: 700; color: #64748b; min-width: 24px; flex-shrink: 0; }
+        .option-item.selected { border-color: #3b82f6; background: #eff6ff; }
+        .option-item.correct { border-color: #22c55e; background: #f0fdf4; }
+        .option-item.correct .label { color: #16a34a; }
+        .option-item.wrong { border-color: #ef4444; background: #fef2f2; }
+        .option-item.wrong .label { color: #dc2626; }
+        .option-item.disabled { cursor: default; opacity: 0.7; }
+        .option-item.disabled.correct { opacity: 1; }
+        .option-item.disabled.wrong { opacity: 1; }
+        .feedback-area {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 500;
+        }
+        .feedback-area.show { display: block; }
+        .feedback-area.success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+        .feedback-area.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .feedback-area.info { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #d1d9e6;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-primary { background: #1e293b; border-color: #1e293b; color: white; }
+        .btn-success { background: #22c55e; border-color: #22c55e; color: white; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 1px solid #d1d9e6; }
+        .score-display {
+            font-size: 14px;
+            font-weight: 600;
+            background: #f1f5f9;
+            padding: 6px 16px;
+            border-radius: 30px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 16px; }
+            .question-text { font-size: 16px; }
+            .option-item { padding: 10px 14px; font-size: 14px; }
+            .btn { padding: 8px 16px; font-size: 13px; }
+            .lecture-btn { padding: 4px 10px; font-size: 12px; }
+        }
+        #errorMsg { color: #dc2626; background: #fef2f2; padding: 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>📚 中华民族历史观</h1>
+    <div class="subtitle">
+        <span>第1讲 ~ 第13讲 · 交互练习</span>
+        <span class="stats">✅ <span id="correctCount">0</span> / <span id="totalAnswered">0</span></span>
+    </div>
+    <div id="errorMsg"></div>
+    <div class="lecture-nav" id="lectureNav"></div>
+    <div class="progress-text">
+        <span id="progressLabel">第 1 / 10 题</span>
+        <span class="question-type-badge" id="typeBadge">单选题</span>
+    </div>
+    <div class="question-box">
+        <div class="question-text" id="questionText">加载题目中...</div>
+        <div class="question-origin" id="questionOrigin"></div>
+        <div class="options-grid" id="optionsContainer"></div>
+        <div class="feedback-area" id="feedbackArea"></div>
+    </div>
+    <div class="btn-group">
+        <button class="btn" id="prevBtn" disabled>◀ 上一题</button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-success" id="confirmMultiBtn" style="display: none;">确认答案</button>
+            <button class="btn btn-primary" id="nextBtn">下一题 ▶</button>
+        </div>
+    </div>
+    <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+        <button class="btn btn-outline" id="resetBtn" style="font-size:12px; padding:4px 14px;">🔄 重置进度</button>
+    </div>
+</div>
+<script>
+try {
+// ===================== 题库数据（所有字符串用反引号包裹，避免转义问题） =====================
+const LECTURES = {
+  "第1讲": {
+    single: [
+      { q: `中华民族作为自觉的民族实体，是在什么过程中形成和发展起来的？`, o: [`近代反抗帝国主义和封建主义的过程中`, `中国悠久历史中`, `新中国成立后`, `改革开放以来`], a: 0 },
+      { q: `下列哪一首歌曲被誉为"中华民族解放的号角"，并在新中国成立后被确定为国歌？`, o: [`《歌唱祖国》`, `《黄河大合唱》`, `《义勇军进行曲》`, `《团结就是力量》`], a: 2 },
+      { q: `贵州黔西南州晴隆县"二十四道拐"抗战公路见证了各族儿女共御外侮。这集中体现了习近平总书记提出的"四个与共"中的：`, o: [`休戚与共`, `荣辱与共`, `生死与共`, `命运与共`], a: 2 },
+      { q: `贵州毕节市曾是我国西部贫困人口最多的地区，通过脱贫攻坚实现了"一步跨千年"的巨变。这体现了中华民族共同体建设中哪一对关系的正确把握？`, o: [`共同性与差异性`, `中华民族共同体意识与各民族意识`, `中华文化与各民族文化`, `物质与精神`], a: 3 },
+      { q: `中华文化与各民族文化的关系是：`, o: [`各民族文化是主干，中华文化是枝叶`, `中华文化与各民族文化互不相关`, `中华文化是主干，各民族文化是枝叶`, `中华文化要取代各民族文化`], a: 2 },
+      { q: `贵州黔南州荔波县茂兰自然保护区是喀斯特森林生态典范。当地布依族、水族等民族自古有"保土保水如保命"的生态理念。这最符合中华文明的哪一突出特性？`, o: [`连续性`, `创新性`, `统一性`, `包容性`], a: 0 },
+      { q: `"五个共同"不包括以下哪一项？`, o: [`各民族共同开拓了祖国的辽阔疆域`, `各民族共同缔造了统一的多民族国家`, `各民族共同创造了统一的语言`, `各民族共同培育了伟大的民族精神`], a: 2 },
+      { q: `贵州西江千户苗寨在旅游开发中既保护苗族银饰、刺绣等非遗，又推广国家通用语言文字。这符合"四对关系"的哪一对？`, o: [`共同性和差异性`, `中华民族共同体意识和各民族意识`, `中华文化和各民族文化`, `物质与精神`], a: 0 },
+      { q: `贵州省在易地扶贫搬迁安置点建立"民族团结食堂"，各族群众共居共学、共事共乐。这直接体现了中华民族共同体建设的哪一领域？`, o: [`经济建设`, `政治建设`, `文化建设`, `社会建设`], a: 3 },
+      { q: `1935年红军长征经过贵州时，各族群众帮助红军渡乌江、过苗岭。这反映了当时中华民族面临的主要任务是：`, o: [`实现社会主义现代化`, `新民主主义革命，争取民族独立和人民解放`, `全面建成小康社会`, `推动构建人类命运共同体`], a: 1 }
+    ],
+    multi: [
+      { q: `贵州黔西南州布依族"八音坐唱"、黔东南州苗族"古歌"等非物质文化遗产的保护与传承，体现了教材中中华文明突出特性的有：`, o: [`连续性`, `创新性`, `统一性`, `包容性`], a: [0,3] },
+      { q: `贵州在推进中华民族共同体建设中，下列做法符合"十二个必须"要求的有：`, o: [`在民族中小学全面推行国家通用语言文字教育`, `建设"红石榴"社区，促进各族群众互嵌式居住`, `只发展旅游业，忽视基础设施建设`, `依法打击破坏民族团结的言行`], a: [0,1,3] },
+      { q: `贵州遵义、毕节等地依托红色资源开展"中华民族一家亲"主题教育，有助于引导各族群众：`, o: [`增进"五个认同"`, `树立正确的中华民族历史观`, `强化本民族意识高于中华民族意识`, `增强国家意识、公民意识、法治意识`], a: [0,1,3] },
+      { q: `贵州黔东南州台江县"村BA"篮球赛火爆全国，汉族、苗族、侗族等群众同场竞技、共同庆祝。这一现象体现了：`, o: [`各民族交往交流交融不断深化`, `各民族文化互鉴融通`, `中华民族共同体意识在实践中增强`, `民族差异已经完全消失`], a: [0,1,2] },
+      { q: `下列哪些是马克思主义关于民族融合的重要认识？`, o: [`民族融合需要政治统一`, `民族融合需要人心相通`, `民族融合需要建设"真正的共同体"`, `民族融合应通过强制同化实现`], a: [0,1,2] }
+    ]
+  },
+  "第2讲": {
+    single: [
+      { q: `习近平总书记指出，一部中国史，本质上是各民族交融汇聚成（ ）中华民族的历史，是各民族共同缔造、发展、巩固统一伟大祖国的历史。`, o: [`单一同质`, `多元一体`, `区域分割`, `族群分立`], a: 1 },
+      { q: `地理环境孕育了中华文明，我国三级阶梯地貌形成多处交错带，下列不属于第二讲提及的交错带是（ ）`, o: [`北方农牧交错带`, `西南农林交错带`, `东部海陆交错带`, `西北雨林交错带`], a: 3 },
+      { q: `夷夏之分的核心本质是（ ）`, o: [`种族血统之分`, `文化认同之分`, `地域远近之分`, `服饰习俗之分`], a: 1 },
+      { q: `周代是华夏共同体形成的关键时期，周朝用以解释王朝更替、塑造天下一统认同的核心观念是（ ）`, o: [`天命观`, `君权神授`, `无为而治`, `华夷之辨`], a: 0 },
+      { q: `秦朝推行（ ），让汉字突破方言壁垒，成为维系中华民族文化共同体的核心纽带。`, o: [`车同轨`, `书同文`, `统一度量衡`, `行同伦`], a: 1 },
+      { q: `历史上北魏、元朝、清朝都贡献了特色政治制度，其中元朝对后世影响深远的边疆与地方制度是（ ）`, o: [`均田制`, `行省制、宣政院`, `理藩院`, `盟旗制`], a: 1 },
+      { q: `新时代党的民族工作的"纲"，也是全部民族工作的主线是（ ）`, o: [`推动民族地区经济发展`, `保障少数民族语言自由使用`, `铸牢中华民族共同体意识`, `完善民族区域自治细则`], a: 2 },
+      { q: `下列关于中华民族"多元一体"表述，错误论断的是（ ）`, o: [`一体是主线和方向`, `多元是要素和动力`, `一体要取消文化多样性`, `一体与多元辩证统一`], a: 2 },
+      { q: `如今多地开展"非遗走亲""民族文化嘉年华"活动，各民族歌舞、技艺同台展示，这一现象契合历史上中华民族哪一核心特征（ ）`, o: [`文明排他性`, `文明包容性`, `族群隔绝性`, `地域封闭性`], a: 1 },
+      { q: `真正与"民族国家"概念对应的"民族"，是超越族群差异、以国家主权为核心的（ ）`, o: [`血缘族群`, `种族群体`, `国家民族`, `地域部落`], a: 2 }
+    ],
+    multi: [
+      { q: `五个共同是正确中华民族历史观的核心内容，下列属于"五个共同"的是（ ）`, o: [`共同开拓辽阔疆域`, `共同缔造统一多民族国家`, `共同书写悠久历史`, `共同创造灿烂文化`, `共同培育民族精神`], a: [0,1,2,3,4] },
+      { q: `新时代铸牢中华民族共同体意识，要求引导各族群众树立"五个认同"，"五个认同"包含（ ）`, o: [`对伟大祖国的认同`, `对中华民族、中华文化的认同`, `对中国共产党的认同`, `对中国特色社会主义的认同`], a: [0,1,2,3] },
+      { q: `当下"东西部协作""对口支援"持续推进，助力新疆、西藏、内蒙古等民族地区发展，追溯历史，古代推动全国经济一体化、联通各区域经济的举措有（ ）`, o: [`修建大运河、全国驿路网`, `统一度量衡、货币`, `推行两税法、一条鞭法`, `隔绝区域贸易往来`], a: [0,1,2] }
+    ]
+  },
+  "第3讲": {
+    single: [
+      { q: `早在约（ ）年前，中华大地上就有了古人类活动痕迹。`, o: [`150万`, `200万`, `300万`, `400万`], a: 1 },
+      { q: `距今（ ）多年，中华文明正式形成，进入万邦林立的"古国文明"阶段。`, o: [`2000`, `3000`, `4000`, `5000`], a: 3 },
+      { q: `以（ ）为代表的原始人，是中国迄今发现的早期直立人类型的代表。`, o: [`元谋人`, `蓝田人`, `北京人`, `山顶洞人`], a: 0 },
+      { q: `距今约2万年前，（ ）先民制作出了陶器。`, o: [`浙江上山`, `北京东胡林`, `江西仙人洞`, `湖北十堰`], a: 2 },
+      { q: `（ ）的双体彩陶罐成为沟通黄河上游、川西北和滇西北史前文化的共同文化符号。`, o: [`四川稻城皮洛遗址`, `兴隆洼遗址`, `辽宁牛河梁遗址`, `卡若遗址`], a: 3 },
+      { q: `位于晋中南襄汾的（ ）是这一时期中原地区出现的规模最大、等级最高的都邑性聚落。`, o: [`陶寺遗址`, `石峁遗址`, `卡若遗址`, `兴隆洼遗址`], a: 0 },
+      { q: `（ ）通过"征三苗"将长江中游纳入统一的政治版图，"划九州"建立起"王天下"的政治王权。`, o: [`尧`, `舜`, `禹`, `启`], a: 2 },
+      { q: `史前中华文明的重要特性不包括以下哪项（ ）。`, o: [`连续演化`, `创新发展`, `包容开放`, `兼收并蓄`], a: 3 },
+      { q: `源于约8000年前的（ ），遍布中华大地，贯穿整个新石器时代直至今天，成为中华民族共有的图腾。`, o: [`狼形`, `龙形`, `虎形`, `马形`], a: 1 },
+      { q: `距今4000多年，中华先民创新了复合陶范铸铜器技术，更是创造了夏商周三代独树一帜的（ ）。`, o: [`青铜文明`, `陶器文明`, `铸铜文明`, `石器文明`], a: 0 }
+    ],
+    multi: [
+      { q: `史前时期，包括（ ）和（ ）。`, o: [`史前时代`, `旧石器时代`, `新石器时代`, `中石器时代`], a: [1,2] },
+      { q: `伟大的祖国拥有连续不断的（ ）。`, o: [`千万年的先民史`, `百万年的人类史`, `一万年的文化史`, `五千多年文明史`], a: [1,2,3] },
+      { q: `早期中华文化圈呈现出（ ）的多元一体结构。`, o: [`有中心`, `有主体`, `有层次`, `有联结`], a: [0,1,2] }
+    ]
+  },
+  "第4讲": {
+    single: [
+      { q: `假如你穿越到西周初年，作为一名跟随周公东征的士兵，你可能会亲眼见证哪一历史事件？`, o: [`商王盘庚迁都于殷`, `周成王在"宅兹中国"营建东都雒邑`, `齐桓公打出"尊王攘夷"旗号`, `孔子感叹"天子失官，学在四夷"`], a: 1 },
+      { q: `某中学历史社团参观博物馆时，看到一件青铜器内底铸有"余其宅兹中或（国）"的铭文。这件青铜器是：`, o: [`大禾方鼎`, `克罍`, `何尊`, `曾伯霖盨`], a: 2 },
+      { q: `商朝"内服"与"外服"的主要区别是：`, o: [`内服实行分封制，外服实行郡县制`, `内服是商人直接统治的王畿，外服是臣服邦族居住的四土`, `内服使用甲骨文，外服使用金文`, `内服以农业为主，外服以游牧为主`], a: 1 },
+      { q: `假设有一款策略游戏《华夏：起源》，玩家可以选择"周朝"势力。游戏中的"分封"功能会触发"族群拆分"事件，将殷商遗民分散到各地。这一设计的历史依据是：`, o: [`周人为了彻底消灭殷商文化`, `周人为了避免殷商遗民再次聚众叛乱`, `周人为了促进与西方羌人的联姻`, `周人为了推广"华夷之辨"`], a: 1 },
+      { q: `成语"楚材晋用"出自春秋时期楚国贵族苗贲皇、屈巫臣为晋国效力的故事。这反映了当时哪一重要现象？`, o: [`诸夏列国严格限制人才流动`, `各族群之间政治人物因各种原因流动并融入他国`, `楚国文化落后，无法留住人才`, `晋国强迫楚国人才移民`], a: 1 },
+      { q: `某文创公司设计了一款"贝币"形状的U盘，宣传语是"最早的'硬通货'，通行天下三千年"。根据教材，下列关于贝币的说法正确的是：`, o: [`贝币只在商朝贵族中使用，平民不能用`, `贝币最早出现在西周时期`, `贝币流通范围仅限于中原地区`, `夏朝已有仿制贝币，商周时期贝币通行天下`], a: 3 },
+      { q: `有网友发帖说："春秋战国时期的'大夷'们明明被中原人叫'蛮夷'，最后反而成了统一天下的主力，像极了班里被吐槽最多的同学考了第一名。"根据教材，董仲舒所说的"大夷"是指：`, o: [`未形成国家的赤狄、白狄`, `充分吸纳华夏文化且国力强大的楚、秦、吴、越`, `始终与诸夏为敌的匈奴`, `被周天子册封的姜姓诸侯`], a: 1 },
+      { q: `战国时期的中山国是白狄鲜虞部所建，但其国君墓葬中出土的青铜器铭文大量引用《论语》《诗经》等儒家经典，甚至写"与其溺于人也，宁溺于渊"。这说明：`, o: [`中山国已经完全汉化，放弃了自己的一切传统`, `北狄贵族主动接受华夏文化，使用汉字并推崇儒学`, `周王室强制所有邦国学习周礼`, `中山国是儒家的发源地`], a: 1 },
+      { q: `《史记·匈奴列传》称"匈奴，其先祖夏后氏之苗裔也"。教材中指出，这一说法反映了战国至秦汉时期哪一重要趋势？`, o: [`匈奴人主动要求并入华夏`, `华夏共同体的祖先认同不断扩展，将更多族群纳入"黄帝后裔"体系`, `司马迁虚构历史以讨好汉武帝`, `匈奴与夏朝有直接血缘关系`], a: 1 },
+      { q: `教材中提到，商朝晚期甲骨文的使用范围已超出中原，在湖南宁乡出土的人面纹方鼎上铸有"大禾"铭文。如果当时有一位来自中原的商人到湖南旅行，他可能会发现：`, o: [`当地完全不用文字，十分落后`, `当地已经使用与中原相同的汉字，但器物纹饰具有鲜明南方特色`, `当地使用完全不同的象形文字`, `当地居民拒绝与中原人交流`], a: 1 }
+    ],
+    multi: [
+      { q: `如果西周贵族发了一条朋友圈，下面评论中，符合西周历史事实的有：`, o: [`齐国太公："我这边'因其俗，简其礼'，夷人很服气。"`, `鲁国伯禽："我们鲁国既有周社，也有专供殷人的毫社，尊重不同信仰。"`, `楚国国君："我们早就被你们当成'蛮夷'，但我们也学周礼、用汉字。"`, `燕国克罍："我册封时还分了羌、驭、彭等族群过来。"`], a: [0,1,3] },
+      { q: `下列哪些考古发现或文献记载能够证明夏商周时期中原与周边地区存在密切交流？`, o: [`殷墟妇好墓出土的新疆和田玉料制成的玉器`, `三星堆遗址出土的与中原形制相似的青铜尊、青铜罍`, `新疆罗布泊小河墓地古DNA检测显示与东部人群有血缘融合`, `湖南宁乡出土的人面纹方鼎上铸有"大禾"铭文`], a: [0,1,2,3] },
+      { q: `关于"华夷之辨"与"华夏共同体"的认识，教材指出：`, o: [`西周初年"华夷之辨"出现后，诸夏与四夷的边界就完全固定了`, `"华夷之辨"在文化，不在种族，各族群可通过学习华夏文化成为共同体一员`, `春秋后期"华夏"观念取代"诸夏"，意味着内部个体界限逐渐消弭`, `战国时期诸子百家虽然政治见解各异，但都主张"天下一统"`], a: [1,2,3] }
+    ]
+  },
+  "第5讲": {
+    single: [
+      { q: `（ ）时期，我国历史上第一次建立了统一的多民族国家。`, o: [`秦始皇`, `汉高祖`, `唐高宗`, `宋太祖`], a: 0 },
+      { q: `秦汉时期，中华民族共同体初步形成的重要标志是（ ）`, o: [`实行郡县制`, `统一度量衡`, `"大一统"思想的形成`, `儒家思想成为正统思想`], a: 3 },
+      { q: `《史记·秦始皇本纪》记载："天下共苦战斗不休，以有侯王，赖宗庙，天下初定，又复立国，是树兵也，而求其宁息，岂不难哉！廷尉议是。"秦朝所议的是（ ）`, o: [`世卿世禄制`, `分封制`, `郡县制`, `宗法制`], a: 2 },
+      { q: `秦始皇嬴政扫六合、建立秦朝的时间是（ ）。`, o: [`公元前222年`, `公元前221年`, `公元前207年`, `公元前202年`], a: 1 },
+      { q: `秦朝推行的"书同文"政策中，以哪种文字为正体？`, o: [`金文`, `隶书`, `大篆`, `小篆`], a: 3 },
+      { q: `汉朝继承并发展了秦朝的哪一体制，进一步巩固大一统？`, o: [`分封制`, `宗法制`, `郡县制`, `世袭制`], a: 2 },
+      { q: `汉朝确立了以哪种思想为主导的国家文化形态？`, o: [`法家`, `道家`, `儒家`, `墨家`], a: 2 },
+      { q: `"自在的"中华民族初步形成的时期是？`, o: [`夏商时期`, `春秋战国时期`, `秦汉时期`, `隋唐时期`], a: 2 },
+      { q: `秦汉时期，中国历史上人口规模最为庞大的（ ）群体开始出现。`, o: [`汉人`, `秦人`, `匈奴人`, `百越人`], a: 0 },
+      { q: `以下哪一项不属于秦汉时期藩属治理体系的政策？`, o: [`和亲`, `纳质`, `册封`, `朝贡`], a: 3 }
+    ],
+    multi: [
+      { q: `秦国（ ），开启了中国统一的多民族国家发展的历程。`, o: [`书同文`, `车同轨`, `量同衡`, `行同伦`], a: [0,1,2,3] },
+      { q: `中央集权的大一统制度带来的（ ）显著增长。`, o: [`政治共同性`, `经济共同性`, `社会共同性`, `文化共同性`], a: [0,1,2,3] },
+      { q: `秦汉时期，哪些族群部分或全部进入大一统体系？`, o: [`匈奴`, `西域诸族`, `乌桓、鲜卑`, `羌、百越`], a: [0,1,2,3] },
+      { q: `秦汉文化融合的模式体现为？`, o: [`各地文化共塑中原文化`, `中原文化反哺各地文化`, `边疆文化完全取代中原文化`, `中原文化单向输出`], a: [0,1] },
+      { q: `在经济制度上，汉朝主要推出了哪些制度？`, o: [`度衡法`, `租庸调法`, `均输法`, `平准法`], a: [2,3] }
+    ]
+  },
+  "第6讲": {
+    single: [
+      { q: `下列哪一项最能体现"五胡"政权"中华化"的核心特征？`, o: [`建立以部落联盟为基础的军事体制`, `采用汉式国号、推行中原礼制与官制`, `保持原有语言与服饰，强化族性认同`, `实行分封制，允许地方豪强自治`], a: 1 },
+      { q: `刘渊建国时以"汉"为国号，其主要目的是什么？`, o: [`强调匈奴与汉朝的血缘关系`, `借助汉室正统性来增强政权合法性`, `与乌桓、鲜卑结成军事联盟`, `便于在草原地区传播佛教`], a: 1 },
+      { q: `北魏孝文帝推行"断诸北语，一从正音"的政策，其核心意图是？`, o: [`保护鲜卑语言文化`, `推动鲜卑人全面接受汉语与汉文化`, `降低行政沟通成本`, `促进与南朝的外交往来`], a: 1 },
+      { q: `"五德终始说"在"五胡"政权中的运用，主要作用是？`, o: [`证明胡人不能继承中华正统`, `模糊"华夷之辨"，为政权正统性提供理论支持`, `强调游牧民族的军事优势`, `推动佛教在北方传播`], a: 1 },
+      { q: `下列哪项是北魏"均田制"的核心内容？`, o: [`所有土地归国家所有，禁止买卖`, `授予15岁以上男子露田40亩、桑田20亩，露田归还，桑田可世袭`, `仅授予贵族土地，平民无权分田`, `实行土地私有制，鼓励土地兼并`], a: 1 },
+      { q: `"三长制"取代"宗主督护制"的主要意义在于？`, o: [`加强地方豪强对基层的控制`, `削弱国家对基层的管理能力`, `将基层组织纳入中央政权直接管辖`, `促进胡人部落的独立发展`], a: 2 },
+      { q: `十六国时期，前凉在吐鲁番设立高昌郡，标志着什么？`, o: [`西域首次出现郡县制`, `粟特商人控制地方政权`, `佛教成为官方宗教`, `鲜卑贵族开始南迁`], a: 0 },
+      { q: `《敕勒歌》与《木兰辞》的出现，反映了哪一历史趋势？`, o: [`南方文学的衰退`, `北方民歌对隋唐诗风的深远影响`, `胡人完全放弃本族语言`, `佛教文学取代传统民歌`], a: 1 },
+      { q: `"土断"政策的主要作用是？`, o: [`促进侨州郡与本地州郡户籍统一，打破"白籍"与"黄籍"界限`, `鼓励北方胡人南下定居`, `增加对"蛮人"的军事征伐`, `推行佛教信仰于南方山区`], a: 0 },
+      { q: `魏晋南北朝时期"中华"一词的内涵发生了怎样的变化？`, o: [`专指汉人族群，排斥胡人`, `仅指地理上的中原地区`, `从族别称谓转变为以衣冠礼乐为表征的文化与政治认同`, `仅用于南朝政权自称`], a: 2 }
+    ],
+    multi: [
+      { q: `下列哪些举措体现了北魏孝文帝改革中"胡汉一体化"的方向？`, o: [`迁都洛阳，仿照中原礼制建宫室、祭天地`, `改鲜卑姓为汉姓，如拓跋改为元`, `禁止胡服，改穿汉人衣冠`, `推行均田制与三长制，重建编户齐民体制`, `保留部落制度，维持鲜卑贵族特权`], a: [0,1,2,3] },
+      { q: `魏晋南北朝时期"五胡"政权"中华化"的表现包括哪些方面？`, o: [`采用汉式国号，如"汉""燕""凉""夏"等`, `借用"天命授受论"与"五德终始说"论证正统性`, `建立郡县制，推行均田制与三长制`, `修撰国史，追溯炎黄祖先，实现"夷夏共祖"`, `完全废除本族语言与习俗，全面汉化`], a: [0,1,2,3] },
+      { q: `下列关于魏晋南北朝时期经济交往的表述，哪些符合课件内容？`, o: [`汉人南迁将先进农业技术带入江南，促进山地经济与农耕经济融合`, `北方胡人受汉人影响，逐步实现农耕化与定居化`, `粟特胡商构建贯穿丝绸之路的贸易网络，活跃于长安、洛阳、邺城等地`, `各政权因战乱无法流通货币，商品经济全面崩溃`, `西域诸国如龟兹、于阗等年年朝贡，体现与中原的政治文化联系`], a: [0,1,2,4] }
+    ]
+  },
+  "第7讲": {
+    single: [
+      { q: `隋唐时期在边疆治理方面创造了什么制度，既保留少数民族原有社会结构，又将边疆纳入统一治理体系？`, o: [`藩镇制度`, `土司制度`, `羁縻府州制度`, `改土归流制度`], a: 2 },
+      { q: `唐太宗李世民处理民族关系的核心理念体现在下列哪句话中？`, o: [`普天之下，莫非王土`, `自古皆贵中华，贱夷、狄，朕独爱之如一`, `非我族类，其心必异`, `夷狄蛮貊，不与中国同`], a: 1 },
+      { q: `唐太宗被北方诸游牧民族共同尊称为什么称号，标志着华夷一体政治格局的形成？`, o: [`圣可汗`, `大可汗`, `天可汗`, `腾格里可汗`], a: 2 },
+      { q: `下列哪项制度专门为周边各族及域外士子参加唐朝科举考试而设置？`, o: [`明经科`, `进士科`, `宾贡科`, `制举科`], a: 2 },
+      { q: `唐代在音乐文化方面，通过吸收融合多元族群元素形成了以下哪一重要成果？`, o: [`七部乐`, `九部乐`, `十部乐`, `十二部乐`], a: 2 },
+      { q: `唐代通过设立都护府有效治理西域，下列哪组都护府设置最为典型？`, o: [`安西都护府和北庭都护府`, `安东都护府和安南都护府`, `云中都护府和燕然都护府`, `安北都护府和单于都护府`], a: 0 },
+      { q: `唐朝与吐蕃关系史上，哪一次历史事件标志着双方确立"和同为一家"的政治共识？`, o: [`文成公主入藏`, `金城公主入藏`, `长庆会盟`, `唐蕃战争`], a: 2 },
+      { q: `"回鹘衣装回鹘马"这一文化现象主要反映了什么历史进程？`, o: [`唐朝与回鹘的军事冲突`, `唐朝与回鹘的民族交融`, `唐朝与回鹘的政治独立`, `唐朝与回鹘的宗教对立`], a: 1 },
+      { q: `隋唐皇室具有鲜明的胡汉混血特征，这一特点对隋唐民族政策产生了什么重要影响？`, o: [`导致民族隔离政策加强`, `形成了开放包容的民族观`, `促成了武周代唐`, `推动了佛教传入中国`], a: 1 },
+      { q: `隋唐时期哪一项重大工程建设对沟通南北经济、促进各民族交往交流交融起到了关键作用？`, o: [`长城`, `灵渠`, `大运河`, `郑国渠`], a: 2 }
+    ],
+    multi: [
+      { q: `唐代羁縻府州制度的主要特点包括（ ）`, o: [`保留少数民族原有社会组织`, `由本民族首领担任都督、刺史且可以世袭`, `实行中央直接任命所有官员`, `在赋税政策方面因俗而治、实行差异化标准`, `要求各边疆地区完全按照中原制度运作`], a: [0,1,3] },
+      { q: `唐太宗被尊称为"天可汗"后，周边各族主动采取的措施包括（ ）`, o: [`请求开辟"参天可汗道"并设置驿站`, `主动归附唐朝，请求设置羁縻府州`, `废除本族语言，完全使用汉语`, `大规模向唐朝境内迁徙全部人口`, `岁贡貂皮以充租赋`], a: [0,1,4] },
+      { q: `唐代社会在文化层面体现华夷交融的典型表现包括（ ）`, o: [`音乐舞蹈吸收西域胡乐元素`, `法律上明令禁止异族通婚`, `服饰兼采胡风与汉制`, `严格限制佛教等外来宗教传播`, `长安等地形成多族群聚居区`], a: [0,2,4] }
+    ]
+  },
+  "第8讲": {
+    single: [
+      { q: `辽宋夏金时期就像一幅多色彩绘的画卷。下列建国说法错误的是（ ）？`, o: [`契丹人耶律阿保机建辽朝`, `汉人赵构建北宋`, `党项人李元昊建西夏`, `女真人完颜阿骨打建金朝`], a: 1 },
+      { q: `在辽宋夏金时期的地位简直可以用"一统天下"来形容。无论是辽朝、西夏还是金朝，甚至是更远的西辽和中亚地区，都在使用（ ）。`, o: [`辽钱`, `宋钱`, `夏钱`, `金钱`], a: 1 },
+      { q: `辽宋夏金时期各政权虽对峙却共尊"中国"认同，共筑版图、共承之制，追求（ ）。`, o: [`独立`, `共和`, `大一统`, `平等`], a: 2 },
+      { q: `南宋著名理学家朱熹在他的著作（ ）中尊蜀汉为正统，实际上是为南宋争正统。`, o: [`《宋刑统》`, `《天盛律令》`, `《皇朝实录》`, `《资治通鉴纲目》`], a: 3 },
+      { q: `西夏将自己的王族祖先追溯到北魏拓跋氏，而北魏拓跋鲜卑又自称黄帝苗裔。这样一来，西夏人便成功地将自己纳入了"炎黄子孙"的历史叙事中，进一步强化了对（ ）的认同。`, o: [`中国`, `中央`, `中华`, `中心`], a: 0 },
+      { q: `为了进一步融入中原文化，金朝采取了一系列重大措施，毅然将都城迁到（ ）`, o: [`盛京`, `南京`, `北京`, `天津`], a: 2 },
+      { q: `辽宋夏金时期，西域诸国的"桃花石汗"，表明他们自认是（ ）的一部分。`, o: [`中国`, `中央`, `中华`, `中心`], a: 0 },
+      { q: `辽宋夏金时期的中华大地就像一幅巨大的拼图。每个政权都是一块拼图的一部分，最终形成一幅完整的（ ）版图。`, o: [`中国`, `中央`, `中华`, `中心`], a: 0 },
+      { q: `为了选拔真正的人才，宋朝完善了科举制度。不仅扩大了录取范围，还增加了（ ），确保每个人都有公平的机会。`, o: [`武举制度`, `乡试制度`, `殿试环节`, `保举环节`], a: 2 },
+      { q: `为了促进区域间的经济交流，辽宋夏金时期设立了许多（ ）`, o: [`市场`, `商场`, `草场`, `榷场`], a: 3 }
+    ],
+    multi: [
+      { q: `辽宋夏金时期尽管战争让百姓流离失所、生产受损，但中华民族共同性仍在发展，表现在（ ）。`, o: [`政治上，各政权争"中国"正统，却促使政治理念和制度趋同。`, `经济上，各区域冲破阻碍形成互补共生框架，像北宋的丝绸换辽的马匹。`, `社会上，族群融合为跨地区交融奠基，普遍礼俗与心理基础开始形成。`, `文化上，"三教会通"使中华文化达新高度。`], a: [0,1,2,3] },
+      { q: `辽宋夏金时期，汉藏佛教的交融。下列建国说法正确的有（ ）。`, o: [`前期主要流行汉传佛教，政府广建寺院，发起大规模的译经、校经活动`, `中后期汉藏佛教并行，政府还设立了专门管理佛教事务的机构`, `晚期，汉藏佛教出现会通的趋势`, `皇帝、皇后以及百官都重视佛事活动`], a: [0,1,2,3] },
+      { q: `在辽宋夏金时期，而是整个社会都在经历一场前所未有的"大融合"，这种"混同"包括（ ）。`, o: [`族群迁徙`, `族际联姻`, `礼俗嬗变`, `文化大同`], a: [0,1,2] }
+    ]
+  },
+  "第9讲": {
+    single: [
+      { q: `元朝是中国历史上首个由北方游牧族群建立的大一统王朝，它终结了自唐末以来长达数百年的分裂局面，形成的全新发展局面是（ ）`, o: [`华夷对峙，南北分立`, `混一南北，胡汉一家`, `藩镇割据，各自为政`, `诸国并立，互不往来`], a: 1 },
+      { q: `元朝正式将西藏纳入中央政府直接管辖，在中央专门设立的管理机构是（ ）`, o: [`宣政院`, `理藩院`, `都护府`, `巡检司`], a: 0 },
+      { q: `元朝国号"大元"取自《易经》中哪一句（ ）`, o: [`天行健，君子以自强不息`, `地势坤，君子以厚德载物`, `大哉乾元`, `积善之家，必有余庆`], a: 2 },
+      { q: `元朝在全国推行行省制度，其中专门治理漠北草原地区的行省是（ ）`, o: [`云南行省`, `福建行省`, `四川行省`, `岭北行省`], a: 3 },
+      { q: `元朝创制八思巴文，意图实现多民族背景下的文化统一，该文字的核心作用是（ ）`, o: [`仅用于蒙古内部交流`, `尝试实现多语种"书同文"`, `专门记录诗词文学`, `只作为宗教专用文字`], a: 1 },
+      { q: `元代畏兀儿名臣廉希宪深耕儒学、品行高洁，时人赞誉他为（ ）`, o: [`廉孟子`, `关西孔子`, `一代文宗`, `儒林领袖`], a: 0 },
+      { q: `元代推动全国商贸与物资流通，构建了水、陆、海三位一体的交通网络，其中连接南北、保障粮运的核心水道是（ ）`, o: [`灵渠`, `鸿沟`, `大运河`, `邗沟`], a: 2 },
+      { q: `元朝按照征服顺序将民众划分为蒙古人、色目人、汉人、南人四等，这一制度带来的主要负面影响是（ ）`, o: [`促进区域经济发展`, `推动文化多元融合`, `完善边疆治理体系`, `固化族群边界，激化社会矛盾`], a: 3 },
+      { q: `如今北京魏公村因元代畏兀儿人聚居得名，大量畏兀儿人内迁中原、与各族杂居通婚，这一现象反映元代最突出的人口特征是（ ）`, o: [`人口长期静止不流动`, `双向大迁徙、各族大混居`, `仅汉人迁往边疆`, `仅边疆民族迁入中原`], a: 1 },
+      { q: `元代"站"这个词汇由蒙古语音译而来，原本仅表"站立"的汉字由此新增驿站含义，这一语言现象说明（ ）`, o: [`民族交往交融丰富了汉语词汇`, `蒙古语完全取代部分汉语`, `元代禁止使用传统汉语`, `古代汉语词汇一成不变`], a: 0 }
+    ],
+    multi: [
+      { q: `元朝在地方推行"腹里+行省"行政大区制度，下列关于"腹里"说法正确的有（ ）`, o: [`由中央中书省直接管辖`, `涵盖今北京、天津、河北、山西、山东等地`, `专门管辖西藏全境`, `是规模远超历代的中央直辖大区`], a: [0,1,3] },
+      { q: `元代经济领域实现农牧整合、市场互通，推动经济一体化的措施有（ ）`, o: [`全国范围内发行统一纸币"中统元宝交钞"`, `调配官粮，缓解草原牧区缺粮问题`, `鼓励商人运粮至牧区，并以盐引作为酬劳`, `全面禁止跨区域商品贸易`], a: [0,1,2] },
+      { q: `元代科技与手工业领域群星璀璨，各族能人携手创造诸多成果，下列属于元代成就的是（ ）`, o: [`鲁明善著《农桑衣食撮要》`, `札马鲁丁制作地球仪、绘制全国总图`, `毕昇发明活字印刷术`, `黄道婆推广先进棉纺织技术`], a: [0,1,3] }
+    ]
+  },
+  "第10讲": {
+    single: [
+      { q: `洪武元年（1368），（ ）称帝，定国号为"大明"。`, o: [`李自成`, `朱元璋`, `朱允炆`, `朱棣`], a: 1 },
+      { q: `明朝以（ ）的开明族群观念，全面继承元代疆域管理模式，采取以招抚为主、征讨为辅的策略，将边疆地区纳入王朝版图。`, o: [`华夷之辨`, `华夷绥靖`, `华夷无间`, `华夷相容`], a: 2 },
+      { q: `明成祖时期，正式建立（ ），下设府进行管辖。这也是中央王朝首次对贵州的直接行政管辖领导。`, o: [`贵州布政使司`, `贵州宣慰司`, `贵州土司`, `贵州驻黔大臣`], a: 0 },
+      { q: `明朝命（ ）及其后人世代镇守云南，设置府、州和县，大大加强了对云南省的管辖。`, o: [`傅友德`, `段氏`, `穆红英`, `沐英`], a: 3 },
+      { q: `明朝吸取了前朝宗教治理的经验教训，推行（ ）的治藏政策。`, o: [`增设卫所`, `多封众建`, `打仗为主`, `派兵镇守`], a: 1 },
+      { q: `（ ）是明前中期中原与蒙古经济互动的主流模式。`, o: [`互市`, `朝贡`, `盟约`, `屯田`], a: 1 },
+      { q: `明代白银（ ）将社会各阶层广泛地卷入市场之中。`, o: [`市场化`, `通用化`, `货币化`, `量产化`], a: 2 },
+      { q: `（ ）最先发现明朝对白银有着巨大的需求，开始把白银从美洲运往亚洲。`, o: [`葡萄牙人`, `法国人`, `美国人`, `西班牙人`], a: 3 },
+      { q: `明代各族群的深度交往和融合，奠定了后世各民族（ ）的人口分布格局。`, o: [`大杂居、小聚居、交错居住`, `大杂居、小混居、各族互依`, `大杂处、小混处、交错居住`, `大统合、小聚居、各组互依`], a: 0 },
+      { q: `（ ）被朱元璋追赠"大明顺德夫人"。`, o: [`瓦氏夫人`, `奢香夫人`, `妇好`, `冼夫人`], a: 1 }
+    ],
+    multi: [
+      { q: `明中后期，人口数量快速增长，这与（ ）等美洲高产作物的传入有关。`, o: [`玉米`, `土豆`, `甘薯`, `小麦`], a: [0,2] },
+      { q: `除中原传统农业区生产发展外，明朝在边疆地区推行包括（ ）等多种形式的屯田。`, o: [`军屯`, `民屯`, `商屯`, `府屯`], a: [0,1,2] },
+      { q: `明朝主导了中国历史上（ ）的官方移民。`, o: [`规模最大`, `历时最长`, `范围最广`, `牺牲最多`], a: [0,1,2] }
+    ]
+  },
+  "第11讲": {
+    single: [
+      { q: `小张计划暑假去承德旅游，想参观一座与土尔扈特部东归有关的纪念碑。导游告诉他，这座碑用满、汉、蒙古、藏四种文字镌刻，碑文由乾隆帝亲自撰写。这座碑是：`, o: [`平定准噶尔勒铭碑`, `御制土尔扈特全部归顺记碑`, `拉萨唐蕃会盟碑`, `多伦会盟碑`], a: 1 },
+      { q: `某历史策略游戏《大一统：清》中，玩家可以选择"因俗而治"政策。以下哪项游戏效果最符合清朝在新疆地区推行的实际治理措施？`, o: [`统一设置州县，废除所有原有官职`, `实行军府伯克制，兼用州县制、盟旗制和伯克制`, `全部改设盟旗，由蒙古王公世袭管理`, `设立驻藏大臣直接管理民政`], a: 1 },
+      { q: `清朝时期，哪个机构主要负责处理边疆地区的事务，并通过礼仪教化促进边疆族群对国家的认同？`, o: [`礼部`, `理藩院`, `鸿胪寺`, `都察院`], a: 1 },
+      { q: `某历史公众号制作了一张"清代人口变化图"，显示乾隆六年（1741）人口突破1亿，道光十四年（1834）突破4亿。导致这一时期人口爆炸式增长的主要原因包括：①摊丁入亩改革 ②美洲高产作物引进 ③实行"滋生人丁永不加赋" ④大量引进非洲奴隶`, o: [`①②③`, `②③④`, `①③④`, `①②④`], a: 0 },
+      { q: `清朝在实现政治一统的过程中，哪个事件标志着漠南蒙古并入后金版图？`, o: [`康熙帝多伦会盟`, `漠南蒙古各部首领拥戴皇太极为"共主"`, `清朝平定"三藩之乱"`, `土尔扈特部回归祖国`], a: 1 },
+      { q: `清朝雍正皇帝的（ ）举措，为西南边疆的开放创造了有利条件。`, o: [`改土归流`, `削平三藩`, `设立理藩院`, `建立八旗制度`], a: 0 },
+      { q: `教材中提到，锡伯族军民万里戍边，从东北西迁至新疆伊犁，用时仅一年三个月，比乾隆帝规定的三年大大缩短。这体现了锡伯族人民的哪种精神？`, o: [`重土安迁，不愿离开家乡`, `保家卫国、吃苦耐劳的爱国主义精神`, `追求商业利益最大化`, `被迫迁徙，消极抵抗`], a: 1 },
+      { q: `1683年，清政府统一台湾，次年设府置县，隶属（ ）省。`, o: [`台湾`, `福建`, `闽浙`, `江南`], a: 1 },
+      { q: `1689年，中俄双方签订（ ）条约，划定两国边界，确保了东北地区较长时间的安定。这也是中国与西方国家签订的第一个具有主权国家性质的条约，标志着传统中国的"王土"观念开始向近代民族国家的领土意识转变。`, o: [`《中俄睦邻友好合作条约》`, `《中俄伊犁条约》`, `《中俄尼布楚条约》`, `《中俄北京条约》`], a: 2 },
+      { q: `今天内蒙古地区很多地名如"呼和浩特""包头"等，其形成与清朝的商贸发展密切相关。教材中提到的"先有复盛公，后有包头城"反映了：`, o: [`包头城是由晋商商号复盛公发展而来`, `清朝政府直接规划建设了包头城`, `蒙古王公强制移民建立了包头城`, `包头是外国商人建立的贸易据点`], a: 0 }
+    ],
+    multi: [
+      { q: `纪录片《清前中期边疆治理》的解说词中，下列符合史实的有：`, o: [`清朝在西藏设立驻藏大臣，与达赖、班禅共同管理西藏事务`, `清朝在西南地区推行改土归流，以流官代替土官`, `清朝在东北地区只设置将军，不设任何民政机构`, `清朝在新疆实行军府伯克制，同时兼用州县制和盟旗制`], a: [0,1,3] },
+      { q: `清前中期，国内贸易体系成熟，形成了全国性商品流通网络。以下选项中，属于这一时期经济一体表现的有：`, o: [`长江中上游每年大量稻米运往江南，汉口成为贸易集散地`, `茶叶成为销往蒙古、西藏、新疆的大宗商品，甚至被当作货币使用`, `清政府严格禁止内地与边疆的任何贸易，实行闭关锁国`, `晋商为主的旅蒙商群体深入大漠，形成大盛魁等著名商号`], a: [0,1,3] },
+      { q: `清代前中期，（ ）的内地民间移民，使蒙古、东北的半农半牧区日渐增多，物质和技术交流频繁，商路得以开拓，与内地市场的联系日益加强。`, o: [`走西口`, `闯关东`, `下南洋`, `上东洋`], a: [0,1] }
+    ]
+  },
+  "第12讲": {
+    single: [
+      { q: `中国近代史的开端是（ ）。`, o: [`第二次鸦片战争`, `八国联军侵华`, `鸦片战争`, `甲午中日战争`], a: 2 },
+      { q: `"五族共和"成为社会普遍共识是在（ ）。`, o: [`清末新政时期`, `中华民国成立之后`, `五四运动爆发后`, `辛亥革命前`], a: 1 },
+      { q: `"中华民族"的概念是谁提出的？（ ）`, o: [`梁启超`, `康有为`, `鲁迅`, `孙中山`], a: 0 },
+      { q: `辛亥革命推翻了（ ）。`, o: [`清朝统治`, `北洋政府`, `袁世凯政权`, `太平天国`], a: 0 },
+      { q: `三元里抗英斗争发生在（ ）。`, o: [`广西`, `广东`, `福建`, `浙江`], a: 1 },
+      { q: `"三大教案"发生在（ ）。`, o: [`陕西`, `山西`, `云南`, `贵州`], a: 3 },
+      { q: `下列哪一事件标志着旧民主主义革命的结束。（ ）`, o: [`辛亥革命`, `五四运动`, `二次革命`, `护国运动`], a: 1 },
+      { q: `中华民族保持统一格局的根源在于。（ ）`, o: [`外国势力的干涉`, `经济高度发达`, `中央集权制度`, `大一统多民族国家传统与爱国主义传统`], a: 3 },
+      { q: `"数千年来未有之大变局"这一说法最早是谁提出的？（ ）`, o: [`孙中山`, `康有为`, `李鸿章`, `毛泽东`], a: 2 },
+      { q: `近代中国逐步沦为（ ）。`, o: [`半殖民地半封建社会`, `资本主义社会`, `新民主主义社会`, `社会主义社会`], a: 0 }
+    ],
+    multi: [
+      { q: `晚清政府的"自救"运动包括了以下哪几项。`, o: [`洋务运动`, `辛亥革命`, `戊戌变法`, `清末新政`], a: [0,2,3] },
+      { q: `"五族共和"主要是指以下那几个民族？（ ）`, o: [`汉`, `蒙古`, `满`, `苗`], a: [0,1,2] },
+      { q: `1840-1919年间，中国主要面临的危机包括（ ）。`, o: [`国家蒙辱`, `人民蒙难`, `文明蒙尘`, `国家主权遭到破坏`], a: [0,1,2,3] },
+      { q: `推动中华民族意识觉醒的要素包括（ ）。`, o: [`西方列强带来的民族侵略`, `近代交通与信息传播的发展`, `各民族在经济文化上的交流融合`, `先进知识分子对国家出路的探索`], a: [0,1,2,3] },
+      { q: `"五族共和"理念的实践意义在于（ ）。`, o: [`承认多民族共存的现实`, `构建统一的国家认同`, `打破"华夷之辩"的传统界限`, `为民国初期民族政策提供指导`], a: [0,1,2,3] }
+    ]
+  },
+  "第13讲": {
+    single: [
+      { q: `1915年，陈独秀在上海创办的刊物是？`, o: [`《新民丛报》`, `《每周评论》`, `《青年杂志》`, `《湘江评论》`], a: 2 },
+      { q: `在中国大地率先举起马克思主义旗帜的是？`, o: [`胡适`, `李大钊`, `陈独秀`, `毛泽东`], a: 1 },
+      { q: `1919年巴黎和会将德国在山东的权益转让给日本，这一事件直接引发了？`, o: [`辛亥革命`, `五四运动`, `新文化运动`, `五卅运动`], a: 1 },
+      { q: `1920年8月，中国共产党第一个早期组织成立的地点是？`, o: [`北京`, `广州`, `上海`, `武汉`], a: 2 },
+      { q: `1922年，党的第二次全国代表大会宣言中首次明确提出"中华民族"一词，主张基于什么原则解决民族问题？`, o: [`民族融合`, `民族自决`, `民族平等`, `民族自治`], a: 2 },
+      { q: `1925年前后，中国共产党第一个少数民族党支部在哪个学校成立？`, o: [`蒙藏学校`, `延安民族学院`, `云南大学`, `西北大学`], a: 0 },
+      { q: `1931年11月，中华苏维埃共和国临时中央政府在何处成立？`, o: [`长沙`, `南京`, `瑞金`, `延安`], a: 2 },
+      { q: `1935年，中共中央在瓦窑堡会议上明确提出中国共产党是？`, o: [`工人阶级的先锋队`, `全民族的先锋队`, `工人阶级和全民族的先锋队`, `无产阶级的先锋队`], a: 2 },
+      { q: `1947年5月1日，中国第一个省级少数民族自治区宣告成立，它是？`, o: [`新疆维吾尔自治区`, `宁夏回族自治区`, `内蒙古自治区`, `广西壮族自治区`], a: 2 },
+      { q: `1940年，毛泽东在《新民主主义论》中提出中国共产党的奋斗目标是建设一个？`, o: [`社会主义新社会`, `共产主义新国家`, `中华民族的新社会和新国家`, `民主共和新国家`], a: 2 }
+    ],
+    multi: [
+      { q: `下列哪些是1937年《陕甘宁边区选举条例》和《陕甘宁边区施政纲领》中关于民族平等的体现？`, o: [`边区境内人民不分民族，都有选举权与被选举权`, `保障各民族的政治平等`, `建立蒙、回民族的自治区`, `实行民族区域自治制度`], a: [0,1,2] },
+      { q: `在抗日战争期间，中国共产党推动全民族抗战的主要表现包括？`, o: [`提出建立抗日民族统一战线`, `成立"蒙汉抗日同盟会""反帝大同盟"等组织`, `马本斋领导八路军第三纵队回民支队`, `组织"蒙藏回族联合慰劳抗战将士代表团"`], a: [0,1,2,3] },
+      { q: `下列哪些是民国时期边疆治理的举措？`, o: [`北洋政府公布《蒙疆善后委员会条例》`, `南京国民政府设立直属于行政院的蒙藏委员会`, `九一八事变后提出开发西北边疆的提案`, `1939年将成吉思汗陵西迁`], a: [0,1,2,3] }
+    ]
+  }
+};
+
+// ===================== 应用逻辑 =====================
+const app = {
+  currentLecture: '第1讲',
+  currentIndex: 0,
+  totalCorrect: 0,
+  totalAnswered: 0
+};
+
+const answerState = {};
+
+function getLectureData(name) { return LECTURES[name] || null; }
+function getAllQuestions(lecture) {
+  const data = getLectureData(lecture);
+  if (!data) return [];
+  const single = data.single.map(q => ({ ...q, type: 'single' }));
+  const multi = data.multi.map(q => ({ ...q, type: 'multi' }));
+  return [...single, ...multi];
+}
+function getQuestionKey(lecture, idx) { return lecture + '_' + idx; }
+
+// DOM 引用
+const questionText = document.getElementById('questionText');
+const questionOrigin = document.getElementById('questionOrigin');
+const optionsContainer = document.getElementById('optionsContainer');
+const feedbackArea = document.getElementById('feedbackArea');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const confirmMultiBtn = document.getElementById('confirmMultiBtn');
+const progressLabel = document.getElementById('progressLabel');
+const typeBadge = document.getElementById('typeBadge');
+const correctCountSpan = document.getElementById('correctCount');
+const totalAnsweredSpan = document.getElementById('totalAnswered');
+const lectureNav = document.getElementById('lectureNav');
+const resetBtn = document.getElementById('resetBtn');
+const errorMsg = document.getElementById('errorMsg');
+
+let currentOptions = [];
+let currentCorrectAnswer = null;
+let currentQuestionType = 'single';
+let isAnswered = false;
+
+function renderQuestion() {
+  try {
+    const lecture = app.currentLecture;
+    const allQuestions = getAllQuestions(lecture);
+    if (allQuestions.length === 0) {
+      questionText.textContent = '该讲暂无题目';
+      optionsContainer.innerHTML = '';
+      feedbackArea.classList.remove('show');
+      return;
+    }
+    if (app.currentIndex >= allQuestions.length) app.currentIndex = 0;
+    if (app.currentIndex < 0) app.currentIndex = 0;
+
+    const q = allQuestions[app.currentIndex];
+    currentQuestionType = q.type;
+    currentCorrectAnswer = q.a;
+    const key = getQuestionKey(lecture, app.currentIndex);
+    const saved = answerState[key];
+
+    questionText.textContent = q.q;
+    questionOrigin.textContent = `来源：${lecture} · 第 ${app.currentIndex + 1} 题`;
+    typeBadge.textContent = q.type === 'single' ? '单选题' : '多选题';
+
+    optionsContainer.innerHTML = '';
+    const labels = 'ABCDEFGH'.split('');
+    q.o.forEach((opt, idx) => {
+      const div = document.createElement('div');
+      div.className = 'option-item';
+      div.dataset.index = idx;
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'label';
+      labelSpan.textContent = labels[idx] + '.';
+      const textSpan = document.createElement('span');
+      textSpan.textContent = opt;
+      div.appendChild(labelSpan);
+      div.appendChild(textSpan);
+      optionsContainer.appendChild(div);
+    });
+
+    feedbackArea.classList.remove('show');
+    feedbackArea.className = 'feedback-area';
+    confirmMultiBtn.style.display = 'none';
+    isAnswered = false;
+
+    if (saved && saved.answered) {
+      isAnswered = true;
+      const selectedIndices = saved.selected;
+      const items = optionsContainer.querySelectorAll('.option-item');
+      items.forEach((item, idx) => {
+        if (selectedIndices.includes(idx)) item.classList.add('selected');
+      });
+      if (q.type === 'single') {
+        const isCorrect = selectedIndices[0] === q.a;
+        showSingleResult(selectedIndices[0], isCorrect);
+      } else {
+        const sortedSelected = [...selectedIndices].sort();
+        const sortedCorrect = [...q.a].sort();
+        const isCorrect = JSON.stringify(sortedSelected) === JSON.stringify(sortedCorrect);
+        showMultiResult(selectedIndices, isCorrect);
+      }
+    } else {
+      if (q.type === 'single') {
+        const items = optionsContainer.querySelectorAll('.option-item');
+        items.forEach(item => {
+          item.addEventListener('click', function() {
+            if (isAnswered) return;
+            const idx = parseInt(this.dataset.index);
+            handleSingleClick(idx);
+          });
+        });
+      } else {
+        const items = optionsContainer.querySelectorAll('.option-item');
+        items.forEach(item => {
+          item.addEventListener('click', function() {
+            if (isAnswered) return;
+            const idx = parseInt(this.dataset.index);
+            this.classList.toggle('selected');
+          });
+        });
+        confirmMultiBtn.style.display = 'inline-flex';
+        confirmMultiBtn.onclick = function() {
+          if (isAnswered) return;
+          const selected = [];
+          document.querySelectorAll('.option-item.selected').forEach(el => {
+            selected.push(parseInt(el.dataset.index));
+          });
+          handleMultiSubmit(selected);
+        };
+      }
+    }
+
+    progressLabel.textContent = `第 ${app.currentIndex + 1} / ${allQuestions.length} 题`;
+    prevBtn.disabled = (app.currentIndex === 0);
+    updateStats();
+    updateLectureNav();
+  } catch (e) {
+    errorMsg.style.display = 'block';
+    errorMsg.textContent = '渲染题目时出错：' + e.message;
+    console.error(e);
+  }
+}
+
+function handleSingleClick(index) {
+  const lecture = app.currentLecture;
+  const allQuestions = getAllQuestions(lecture);
+  const q = allQuestions[app.currentIndex];
+  const isCorrect = index === q.a;
+  const key = getQuestionKey(lecture, app.currentIndex);
+  answerState[key] = { selected: [index], answered: true, isCorrect: isCorrect };
+  isAnswered = true;
+  if (isCorrect) app.totalCorrect++;
+  app.totalAnswered++;
+  updateStats();
+  showSingleResult(index, isCorrect);
+}
+
+function showSingleResult(selectedIdx, isCorrect) {
+  const items = optionsContainer.querySelectorAll('.option-item');
+  items.forEach((item, idx) => {
+    item.classList.add('disabled');
+    if (idx === currentCorrectAnswer) item.classList.add('correct');
+    if (idx === selectedIdx && !isCorrect) item.classList.add('wrong');
+  });
+  feedbackArea.className = 'feedback-area show';
+  feedbackArea.classList.add(isCorrect ? 'success' : 'error');
+  feedbackArea.textContent = isCorrect ? '✅ 回答正确！' : '❌ 回答错误。正确答案已高亮。';
+  confirmMultiBtn.style.display = 'none';
+}
+
+function handleMultiSubmit(selected) {
+  if (selected.length === 0) {
+    feedbackArea.className = 'feedback-area show info';
+    feedbackArea.textContent = '⚠️ 请至少选择一个选项。';
+    return;
+  }
+  const lecture = app.currentLecture;
+  const allQuestions = getAllQuestions(lecture);
+  const q = allQuestions[app.currentIndex];
+  const sortedSelected = [...selected].sort();
+  const sortedCorrect = [...q.a].sort();
+  const isCorrect = JSON.stringify(sortedSelected) === JSON.stringify(sortedCorrect);
+  const key = getQuestionKey(lecture, app.currentIndex);
+  answerState[key] = { selected: selected, answered: true, isCorrect: isCorrect };
+  isAnswered = true;
+  if (isCorrect) app.totalCorrect++;
+  app.totalAnswered++;
+  updateStats();
+  showMultiResult(selected, isCorrect);
+}
+
+function showMultiResult(selected, isCorrect) {
+  const items = optionsContainer.querySelectorAll('.option-item');
+  items.forEach((item, idx) => {
+    item.classList.add('disabled');
+    if (currentCorrectAnswer.includes(idx)) item.classList.add('correct');
+    if (selected.includes(idx) && !currentCorrectAnswer.includes(idx)) item.classList.add('wrong');
+  });
+  feedbackArea.className = 'feedback-area show';
+  feedbackArea.classList.add(isCorrect ? 'success' : 'error');
+  feedbackArea.textContent = isCorrect ? '✅ 全部选对！' : '❌ 答案不完全正确。正确选项已高亮（绿色），您误选的已标红。';
+  confirmMultiBtn.style.display = 'none';
+}
+
+function goToPrev() { if (app.currentIndex > 0) { app.currentIndex--; renderQuestion(); } }
+function goToNext() {
+  const all = getAllQuestions(app.currentLecture);
+  if (app.currentIndex < all.length - 1) { app.currentIndex++; renderQuestion(); }
+  else if (all.length > 0) { app.currentIndex = 0; renderQuestion(); }
+}
+function updateStats() {
+  correctCountSpan.textContent = app.totalCorrect;
+  totalAnsweredSpan.textContent = app.totalAnswered;
+}
+function switchLecture(name) {
+  if (!LECTURES[name]) return;
+  app.currentLecture = name;
+  app.currentIndex = 0;
+  renderQuestion();
+}
+function updateLectureNav() {
+  const keys = Object.keys(LECTURES);
+  lectureNav.innerHTML = '';
+  keys.forEach(name => {
+    const btn = document.createElement('button');
+    btn.className = 'lecture-btn' + (name === app.currentLecture ? ' active' : '');
+    btn.textContent = name;
+    btn.onclick = () => switchLecture(name);
+    lectureNav.appendChild(btn);
+  });
+}
+function resetProgress() {
+  for (let k in answerState) delete answerState[k];
+  app.totalCorrect = 0;
+  app.totalAnswered = 0;
+  updateStats();
+  renderQuestion();
+}
+
+prevBtn.addEventListener('click', goToPrev);
+nextBtn.addEventListener('click', goToNext);
+resetBtn.addEventListener('click', resetProgress);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') goToPrev();
+  else if (e.key === 'ArrowRight') goToNext();
+});
+
+// 启动
+updateLectureNav();
+renderQuestion();
+
+} catch (e) {
+  document.getElementById('errorMsg').style.display = 'block';
+  document.getElementById('errorMsg').textContent = '加载题库失败：' + e.message;
+  console.error(e);
+}
+</script>
+</body>
+</html>
